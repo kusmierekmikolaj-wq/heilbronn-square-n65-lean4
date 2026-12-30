@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+
+\title{\textbf{A Formally Verified World-Record Lower Bound for Heilbronn's Triangle Problem in the Unit Square at $n = 65$}}
+\author{Miko\l{}aj Ku\'smierek\thanks{University of Szczecin. ORCID: \href{https://orcid.org/0009-0005-5544-1772}{0009-0005-5544-1772}. GitHub: \texttt{kusmierekmikolaj-wq}.}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish a new lower bound for Heilbronn's triangle problem in the unit square $[0, 1]^2$ for $n = 65$ points:
+\[
+H(65) \ge \frac{1\,394\,916\,221\,702\,104\,959\,323\,374\,821}{10^{30}} \approx 0.001394916221702104959323374821,
+\]
+improving the previous best known record $0.0013810589348841\ldots$ (N.~Sudermann-Merx, December 2026) by $+1.003381\%$. The configuration is obtained via iterated single-triple orientation-flip optimization paired with trust-region sequential linear programming (HiGHS), reaching a rigid local flip optimum with $125$ tied minimal triangles among all $\binom{65}{3} = 43\,680$ triples. In addition to independent arbitrary-precision rational verification and passing the official \texttt{tejstead/heilbronn-site} verification suite, we provide a self-contained, pure-kernel formal proof in Lean~4.37.1 (\texttt{HeilbronnSquare65.lean}) with zero \texttt{sorry}, zero \texttt{native\_decide}, and only standard Lean axioms.
+\end{abstract}
+
+\section{Introduction and Main Result}
+Heilbronn's triangle problem asks for the largest value $H(n)$ such that $n$ points can be placed in the unit square $[0,1]^2$ with every triangle formed by three distinct points having area at least $H(n)$.
+
+\begin{theorem}[Main Result, Formally Verified in Lean~4.37.1]
+There exist $65$ rational points $p_0, \dots, p_{64} \in [0, 1]^2 \cap (10^{-15}\mathbb{Z})^2$ such that for all pairwise distinct indices $i, j, k \in \{0, \dots, 64\}$,
+\[
+\operatorname{Area}(\triangle p_i p_j p_k) \ge \frac{1\,394\,916\,221\,702\,104\,959\,323\,374\,821}{10^{30}}.
+\]
+This strictly exceeds the previous December 2026 record by $+1.003381\%$.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Metric & Previous Record (Dec 2026) & New Record (This Work) \\
+\midrule
+Minimum area $H(65)$ & $0.0013810589348841\ldots$ & $\mathbf{0.001394916221702104959323374821}$ \\
+Normalized $n^2 H(65)$ & $5.834974$ & $\mathbf{5.893521}$ \\
+Relative gain & baseline & $\mathbf{+1.003381\%}$ \\
+Tied minimal triangles & $124$ & $\mathbf{125}$ \\
+Formal proof & None & Lean 4.37.1 (\texttt{rfl}, 0 \texttt{sorry}) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of exact-rational bounds for Heilbronn's problem in $[0,1]^2$ at $n=65$.}
+\end{table}
+
+\section{Search Method}
+Starting from the canonical $n=65$ configuration of N.~Sudermann-Merx, we ranked the $360$ smallest triangles by area and performed iterated orientation-flip (chirotope mutation) optimization: each candidate triple $(i, j, k)$ is displaced along the exact minimum-norm perturbation $\Delta p_{ijk} = -2.3\, a_{ijk} g_{ijk} / \|g_{ijk}\|_2^2$ to reverse its orientation, followed by sparse trust-region sequential linear programming (HiGHS) over the $650$ tightest triangles. Two sequential flips—triple $(13,18,46)$ lifting $H(65)$ to $0.001393036215$ ($+0.86725\%$), followed by triple $(6,10,47)$ lifting $H(65)$ to $0.0013949162217021\ldots$ ($+1.003381\%$)—attained a rigid local flip optimum where none of the $360$ tightest single-triple flips yields further improvement.
+
+\section{Pure-Kernel Lean~4 Verification}
+To eliminate any reliance on floating-point arithmetic or untrusted compilers, we formalized the witness in \texttt{HeilbronnSquare65.lean} (Lean~4.37.1, zero external libraries). Scaling coordinates by $D = 10^{15}$, we verify $0 \le x_i, y_i \le D$ and
+\[
+\bigl| (q_x - p_x)(r_y - p_y) - (r_x - p_x)(q_y - p_y) \bigr| \ge M = 2\,789\,832\,443\,404\,209\,918\,646\,749\,642
+\]
+for all $43\,680$ ordered triples via a pure-$\mathbb{N}$ tail-recursive checker using GMP-backed \texttt{Nat.ble}, discharged solely by kernel definitional reduction (\texttt{by rfl}). Structural induction and $S_3$ permutation symmetry of $|\det|$ lift this to all $262\,080$ ordered distinct triples of $\mathrm{Fin}\,65$. Executing \texttt{\#print axioms} confirms that \texttt{heilbronn\_square\_65\_lower\_bound} depends only on \texttt{[propext, Classical.choice, Quot.sound]} and that both \texttt{bound\_fraction\_exact} and \texttt{strictly\_beats\_previous\_record} depend on no axioms.
+
+\section{Data and Code Availability}
+All coordinates (\texttt{coordinates.txt}), metadata (\texttt{meta.json}), the Lean~4 proof (\texttt{HeilbronnSquare65.lean}), the standalone zero-dependency Python verifier (\texttt{verify\_independent.py}), and the vector figure (\texttt{square\_n65\_figure.svg}) are archived in the accompanying Zenodo/GitHub artifact bundle.
+
+\begin{thebibliography}{9}
+\bibitem{stead} T.~Stead, \emph{Heilbronn Triangle Problem Record Tables}, \url{https://math.tejstead.com/heilbronn/}, accessed December 30, 2026.
+\bibitem{lean4} L.~de Moura and S.~Ullrich, \emph{The Lean 4 Theorem Prover and Programming Language}, CADE-28, 2021.
+\end{thebibliography}
+
+\end{document}

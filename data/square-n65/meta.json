@@ -1,0 +1,5 @@
+{
+  "ref": "Miko\u0142aj Ku\u015bmierek (ORCID 0009-0005-5544-1772), December 2026. Iterated orientation-flip SLP local search from the square n=65 configuration of Nathan Sudermann-Merx (tejstead/heilbronn-site canonical n65, December 2026).",
+  "credit": "Miko\u0142aj Ku\u015bmierek, December 2026",
+  "note": "Starting from the square n=65 configuration by Nathan Sudermann-Merx (0.001381058935), two iterated single-triple orientation flips (triples (13, 18, 46) then (6, 10, 47)) followed by exact trust-region sequential linear programming (HiGHS) raised the minimum triangle area to 0.001394916221702104959323374821 (+1.003381%). Independently formally verified in Lean 4.37.1 (zero sorry, zero native_decide)."
+}
