@@ -1,7 +1,9 @@
 # Heilbronn Triangle Problem in the Unit Square ($n = 65$) — Formally Verified World Record (Lean 4)
 
 **Author:** Mikołaj Kuśmierek (University of Szczecin; ORCID: [`0009-0005-5544-1772`](https://orcid.org/0009-0005-5544-1772))  
-**Date:** December 30, 2026
+**Date:** December 30, 2026  
+**Zenodo DOI:** [`10.5281/zenodo.25806811`](https://doi.org/10.5281/zenodo.25806811)  
+**Official Record PR (Merged):** [`tejstead/heilbronn-site#1039`](https://github.com/tejstead/heilbronn-site/pull/1039)
 
 New world-record lower bound for Heilbronn's triangle problem in the unit square $[0, 1]^2$ at $n = 65$:
 
